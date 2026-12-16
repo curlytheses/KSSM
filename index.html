@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-SSM | Coasting Through the Clutter: Cross-Script Overlapped Signature Verification</title>
+  <meta name="description" content="K-SSM: Kinematic-Selective State Space Model for Zero-Shot Cross-Script Offline Signature Verification under Unsegmented Document Overlap." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- MathJax 3 for LaTeX Equations -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        macros: {
+          R: '\\mathbb{R}',
+          zb: '\\mathbf{z}_b',
+          zs: '\\mathbf{z}_s',
+          zanchor: '\\mathbf{z}_{\\mathrm{anchor}}',
+          zkssm: '\\mathbf{z}_{\\mathrm{kssm}}',
+          Shat: '\\hat{S}(x,y)',
+          Deltat: '\\Delta_t'
+        }
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <link rel="stylesheet" href="static/css/style.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">K-SSM</span>
+        <span class="brand-text">Kinematic-Selective State Spaces</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#interactive-demo">Interactive Physics</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#results">Benchmarks</a>
+        <a href="#ablation">Ablation</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+        <span id="themeIcon">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-content">
+        <div class="venue-pill">
+          <span class="pulse-dot"></span>
+          K-SSM &middot; Cross-Script &amp; Unsegmented Document Overlap Verification
+        </div>
+        <h1 class="hero-title">
+          Coasting Through the Clutter:<br />
+          <span class="title-sub">Zero-Shot Cross-Script Signature Verification via Kinematic-Selective State Spaces</span>
+        </h1>
+
+        <!-- Update author names & affiliations upon camera-ready release -->
+        <div class="authors">
+          <span class="author-item">Krishnendu Das</span>
+          &middot;
+          <span class="author-item">Indra Deep Mastan</span>
+        </div>
+        <div class="affiliations">
+          <span>Dept. of CSE, IIT (BHU) Varanasi</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar">
+          <a href="#abstract" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Paper (PDF)
+          </a>
+          <a href="#interactive-demo" class="btn btn-accent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Interactive $\Delta_t$ Simulator
+          </a>
+          <a href="#results" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            6-Benchmark Results
+          </a>
+          <a href="#bibtex" class="btn btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Code &amp; BibTeX
+          </a>
+        </div>
+
+        <!-- Headline Metric Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value">+1.63%</div>
+            <div class="kpi-label">Mean Global $\Delta$EER</div>
+            <div class="kpi-desc">Across 6 datasets under simultaneous stamps, text &amp; table grids (vs. +43%&ndash;50% prior SOTA)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">14.50% / 17.25%</div>
+            <div class="kpi-label">Zero-Shot Bengali User EER</div>
+            <div class="kpi-desc">Clean / Overlapped ($89.63\%$ AUC) trained solely on 44 Western CEDAR writers</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">529 / 21,160</div>
+            <div class="kpi-label">Test Writers / Pairs</div>
+            <div class="kpi-desc">Evaluated across Latin, Devanagari, Bengali, Assamese, Perso-Arabic &amp; Forensic</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">18.5 ms</div>
+            <div class="kpi-label">Pair Inference Latency</div>
+            <div class="kpi-desc">54 pairs/sec via $\mathcal{O}(L \log L)$ Hillis-Steele Parallel Associative Scan</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teaser Figure -->
+    <section class="section" id="teaser">
+      <div class="container">
+        <div class="figure-card">
+          <div class="figure-media">
+            <img
+              src="static/images/teaser.png"
+              alt="K-SSM Problem Formulation vs Proposed Paradigm Teaser"
+              id="teaserImg"
+              onerror="this.style.display='none'; document.getElementById('teaserFallback').style.display='flex';"
+            />
+            <div id="teaserFallback" class="img-fallback" style="display:none;">
+              <div class="fallback-inner">
+                <strong>Teaser Figure Placeholder</strong>
+                <p>Copy <code>ICCV2025-Author-Kit/figures/teaser.png</code> to <code>static/images/teaser.png</code> to render the high-resolution teaser diagram.</p>
+              </div>
+            </div>
+          </div>
+          <p class="figure-caption">
+            <strong>Figure 1: Problem Formulation vs. Proposed K-SSM Paradigm.</strong>
+            Existing offline signature verification networks trained on Western Latin scripts (<code>CEDAR</code>) memorize language-specific glyph shapes and collapse toward random guessing ($39\%\text{--}50\%$ EER) on unseen Indic scripts, while two-stage U-Net segmentation punches holes through intersecting strokes under stamps and table grids. <strong>K-SSM</strong> unifies Beer-Lambert optical stroke unmixing $\Shat$, orientation-invariant Frenet-Serret kinematics, and a selective state-space timescale gate ($\Deltat \to 0$) that coasts seamlessly across clutter without pixel segmentation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section class="section section-alt" id="abstract">
+      <div class="container narrow">
+        <h2 class="section-title">Abstract</h2>
+        <div class="prose-card">
+          <p>
+            Offline Signature Verification (OSV) is a foundational biometric task in forensic document analysis and financial security. However, existing deep verification models suffer from two critical failure modes when deployed in the wild: (1) <strong>The Script Trap</strong>, where backbones trained on Western Latin signatures memorize script-specific character loops and collapse to near-random guessing ($44\%\text{--}50\%$ EER) under zero-shot transfer to Indic or Eastern scripts; and (2) <strong>The Dynamic Layout Overlap Trap</strong>, where signatures intersecting with administrative stamps, printed text, and table grids require explicit pixel segmentation that inevitably erases intersecting pen strokes.
+          </p>
+          <p>
+            We introduce <strong>K-SSM</strong>, a Kinematic-Selective State Space Model that unifies cross-script generalization and zero-segmentation overlap immunity within a single neuromotor representation framework. First, a physics-informed <strong>Beer-Lambert Stroke Unmixer</strong> recovers full-resolution pen stroke optical density $\Shat$ through translucent stamp intersections while preserving native 300-DPI stroke-width pressure profiles. Second, rather than relying on script-biased 2D positional embeddings, we project stroke derivatives into an orientation-invariant <strong>Frenet-Serret moving frame</strong> $(\mathbf{T}, \mathbf{N})$ to extract intrinsic curvature $\kappa(s)$, neuromotor jerk $|\nabla\kappa(s)|$, and a parameter-free 193-D biomechanical anchor $\zanchor$. Third, a <strong>Geodesic Tangent Scanner</strong> routes active ink tokens along equal-ink-mass arc-length trajectories through stacked Selective State Space blocks, where an input-dependent timescale gate ($\Deltat \to 0$) suppresses non-kinematic stamp and grid impulses, allowing latent state trajectories $\mathbf{h}_t$ to coast seamlessly across occlusions. Finally, orthogonal subspace decomposition ($\zb \perp \zs$) paired with adversarial gradient reversal strips lexical glyph priors.
+          </p>
+          <p>
+            Trained exclusively on 44 Western writers (<code>CEDAR</code>), K-SSM generalizes zero-shot across 6 benchmarks (529 writers, 21,160 pairs), achieving state-of-the-art unsegmented verification on <code>BHSig260-Bengali</code> ($14.50\%$ clean / $17.25\%$ overlapped user EER; $89.63\%$ AUC) and <code>BHSig260-Hindi</code> ($17.92\%$ clean / $20.28\%$ overlapped user EER; $86.45\%$ AUC), bounding global overlap degradation to $\le 2.80\%$ across all six domains (macro-average $\Delta\mathrm{EER}_{\mathrm{glob}} = +1.63\%$).
+          </p>
+        </div>
+
+        <div class="highlights-grid">
+          <div class="highlight-box">
+            <h3>1. Escaping the Script Trap</h3>
+            <p>Projecting derivatives onto the local Frenet-Serret tangent/normal frame $(\mathbf{T}, \mathbf{N})$ makes a $0^\circ$ Devanagari <em>Shirorekha</em> bar and a $45^\circ$ Western cursive loop mathematically equivalent in kinematic feature space.</p>
+          </div>
+          <div class="highlight-box">
+            <h3>2. Algebraic Impulse Rejection</h3>
+            <p>When crossing stamp or grid tokens ($g_t \to 0$), $\Deltat^{\mathrm{eff}} \to 0$ turns the parallel scan element $e_t = (\bar{\mathbf{A}}_t, \bar{\mathbf{B}}_t \mathbf{u}_t)$ into the exact algebraic identity $(\mathbf{1}, \mathbf{0})$, preserving $\mathbf{h}_t = \mathbf{h}_{t-1}$.</p>
+          </div>
+          <div class="highlight-box">
+            <h3>3. Zero-Overfit Physical Anchor</h3>
+            <p>Pre-resize 300-DPI Euclidean distance transforms preserve nib pressure, while a fixed orthogonal Johnson-Lindenstrauss projection $\mathbf{Q} \in \R^{193\times d_b}$ anchors $\zb$ against small-source writer memorization.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Physics & Coasting Playground -->
+    <section class="section" id="interactive-demo">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Interactive Physics &amp; $\Delta_t$ Coasting Simulator</h2>
+          <p class="section-subtitle">
+            Explore how <strong>K-SSM</strong> optically unmixes Beer-Lambert document overlays and uses $\Delta_t^{\mathrm{eff}} \to 0$ impulse gating to coast across stamp, text, and grid intersections compared to destructive two-stage pixel segmentation.
+          </p>
+        </div>
+
+        <div class="simulator-shell">
+          <div class="sim-controls">
+            <div class="control-group">
+              <label for="simScript">Script Geometry</label>
+              <select id="simScript">
+                <option value="hindi">Devanagari (Shirorekha Bar + Descenders)</option>
+                <option value="bengali">Bengali (Matra Bar + Curved Ligatures)</option>
+                <option value="latin">Western Latin (45° Cursive Loops)</option>
+                <option value="persian">Perso-Arabic (Right-to-Left Ballistic)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>Processing Paradigm</label>
+              <div class="segmented-control" role="group" aria-label="Processing Paradigm">
+                <button type="button" class="seg-btn active" data-mode="kssm">K-SSM (Beer-Lambert + $\Delta_t$ Gate)</button>
+                <button type="button" class="seg-btn" data-mode="unet">Two-Stage U-Net Segmentation</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="simAlpha">Beer-Lambert Overlap Opacity ($\alpha$): <strong id="simAlphaVal">0.85</strong></label>
+              <input type="range" id="simAlpha" min="0" max="1" step="0.05" value="0.85" />
+            </div>
+
+            <div class="control-group">
+              <label>Dynamic Document Overlays</label>
+              <div class="checkbox-row">
+                <label class="chk"><input type="checkbox" id="simStamp" checked /> Rubber Stamp</label>
+                <label class="chk"><input type="checkbox" id="simText" checked /> Printed Text</label>
+                <label class="chk"><input type="checkbox" id="simGrid" checked /> Table Grid</label>
+                <label class="chk"><input type="checkbox" id="simFrame" checked /> Frenet Frame $(\mathbf{T},\mathbf{N})$</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-stage-grid">
+            <div class="canvas-panel">
+              <div class="panel-head">
+                <span class="panel-title">Input Document vs. Recovered Stroke Manifold</span>
+                <span class="panel-badge" id="simModeBadge">K-SSM Unmixed $\hat{S}(x,y)$</span>
+              </div>
+              <canvas id="simCanvas" width="760" height="280"></canvas>
+              <div class="canvas-legend">
+                <span><i class="swatch sw-ink"></i> Pen Stroke $\hat{S}$</span>
+                <span><i class="swatch sw-stamp"></i> Stamp / Clutter</span>
+                <span><i class="swatch sw-tangent"></i> Tangent $\mathbf{T}$</span>
+                <span><i class="swatch sw-normal"></i> Normal $\mathbf{N}$</span>
+              </div>
+            </div>
+
+            <div class="canvas-panel">
+              <div class="panel-head">
+                <span class="panel-title">1D Geodesic Scan: Selective Step $\Delta_t^{\mathrm{eff}}$ &amp; Latent State $\mathbf{h}_t$</span>
+                <span class="panel-badge" id="simStateStatus">Momentum Preserved ($\mathbf{h}_t \approx \mathbf{h}_{t-1}$)</span>
+              </div>
+              <canvas id="simGateCanvas" width="760" height="200"></canvas>
+              <div class="canvas-legend">
+                <span><i class="swatch sw-gate"></i> Validity Gate $\Delta_t^{\mathrm{eff}}$</span>
+                <span><i class="swatch sw-state"></i> Latent Trajectory $\|\mathbf{h}_t\|_2$</span>
+                <span><i class="swatch sw-occl"></i> Occlusion Interval ($g_t \to 0$)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology & Mathematical Workflow -->
+    <section class="section section-alt" id="methodology">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Architecture &amp; Mathematical Workflow</h2>
+          <p class="section-subtitle">
+            A five-stage continuous dynamical pipeline coupling optical transmittance physics, intrinsic differential geometry, geodesic state-space scanning, and causal script disentanglement.
+          </p>
+        </div>
+
+        <!-- Architecture Diagram -->
+        <div class="figure-card mb-lg">
+          <div class="figure-media">
+            <img
+              src="static/images/arch.png"
+              alt="5-Stage K-SSM Architecture Diagram"
+              id="archImg"
+              onerror="this.style.display='none'; document.getElementById('archFallback').style.display='flex';"
+            />
+            <div id="archFallback" class="img-fallback" style="display:none;">
+              <div class="fallback-inner">
+                <strong>Architecture Figure Placeholder</strong>
+                <p>Copy <code>ICCV2025-Author-Kit/figures/arch.png</code> to <code>static/images/arch.png</code> to display the full 5-stage system schematic.</p>
+              </div>
+            </div>
+          </div>
+          <p class="figure-caption">
+            <strong>Figure 2: Overview of the 5-Stage K-SSM Architecture.</strong>
+            (a) Beer-Lambert Optical Unmixing; (b) Multi-Scale Frenet-Serret Moving-Frame Kinematics &amp; 8-Bin Equal-Ink-Mass Geodesic Tangent Scanner; (c) Stacked Kinematic-Selective SSM Blocks evaluated via $\mathcal{O}(\log_2 L)$ parallel prefix scan; (d) Bounded fusion with the 193-D Analytical Anchor $\zanchor$ and Orthogonal + GRL Disentanglement ($\zb \perp \zs$); (e) Hyperspherical L2 verification against threshold $\tau^*$.
+          </p>
+        </div>
+
+        <!-- Interactive Mathematical Stage Stepper -->
+        <div class="stepper-tabs" role="tablist">
+          <button class="stage-btn active" data-stage="stage1" role="tab">Stage 1: Beer-Lambert Unmixing</button>
+          <button class="stage-btn" data-stage="stage2" role="tab">Stage 2: Frenet-Serret Frame</button>
+          <button class="stage-btn" data-stage="stage3" role="tab">Stage 3: Geodesic K-SSM &amp; $\Delta_t$</button>
+          <button class="stage-btn" data-stage="stage4" role="tab">Stage 4: Fusion &amp; Disentanglement</button>
+          <button class="stage-btn" data-stage="stage5" role="tab">Proof: Associative Identity</button>
+        </div>
+
+        <div class="stage-panels">
+          <!-- Stage 1 -->
+          <div class="stage-panel active" id="stage1">
+            <div class="math-grid">
+              <div>
+                <h3>Native 300-DPI Stroke Width &amp; Beer-Lambert Linearization</h3>
+                <p>
+                  Before spatial resizing, Otsu binarization extracts ink foreground $B_0$ and computes the exact Euclidean Distance Transform $D_0(x,y)$ normalized by a fixed physical constant ($r_{\mathrm{std}} = 3.5\text{ px}$ at 300 DPI), paired with damped biometric scaling $s = s_{\mathrm{fit}}^{0.60}$ centered on the ink center of mass $(\mu_x, \mu_y)$.
+                </p>
+                <p>
+                  Translucent stamp and grid intersections follow multiplicative optical transmittance. Transforming into Optical Density ($\mathbf{OD}$) space converts overlapping ink mixing into an additive superposition processed by parallel $1\times 13$, $13\times 1$ strip convolutions and dilated $3\times 3$ GroupNorm blocks.
+                </p>
+              </div>
+              <div class="eq-box">
+                $$D_0(x,y) = \min_{(u,v)\in \partial B_0} \| (x-u, y-v) \|_2, \quad s = s_{\mathrm{fit}}^{0.60}$$
+                $$I(x,y) = \exp\Big(-\big[\mathbf{d}_{\mathrm{sig}}(x,y) + \alpha\,\mathbf{d}_{\mathrm{overlap}}(x,y)\big]\Big)$$
+                $$\mathbf{OD}(x,y) = -\log(\max(I, \epsilon)), \quad \mathbf{F}_{\mathrm{od}} = [\mathbf{OD}, C_{\mathrm{chrom}}, P_{\mathrm{pen}}]$$
+                $$\Shat = \sigma\big(\ell_{\mathrm{stroke}}(x,y)\big) \in [0, 1]$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="stage-panel" id="stage2">
+            <div class="math-grid">
+              <div>
+                <h3>Frenet-Serret Moving-Frame Kinematics &amp; 193-D Analytical Anchor</h3>
+                <p>
+                  Multi-scale Gaussian Hessian matrices $\mathcal{H}_\sigma(\Shat)$ ($\sigma \in \{1, 2, 3\}$) yield Frangi tubularity $\mathcal{V}(x,y)$ and local stroke tangent angle $\theta(x,y)$ aligned with the minor eigenvector $\lambda_1$. Projecting spatial derivatives onto the orthonormal moving frame $\mathbf{T}=(\cos\theta,\sin\theta)^\top$ and $\mathbf{N}=(-\sin\theta,\cos\theta)^\top$ guarantees strict orientation invariance across scripts.
+                </p>
+                <p>
+                  Viviani's Two-Thirds Power Law ($v(s) \propto \kappa(s)^{-1/3}$) couples pressure density to curvature via $\Shat(\kappa+0.15)^{1/3}$. Aggregating active-ink moments, director harmonics, and gyration radii into a 193-D vector projected by a fixed orthogonal Johnson-Lindenstrauss matrix $\mathbf{Q}$ forms the non-overfittable anchor $\zanchor$.
+                </p>
+              </div>
+              <div class="eq-box">
+                $$|\nabla_{\mathbf{T}}\hat{S}| = |\cos\theta\,\hat{S}_x + \sin\theta\,\hat{S}_y|$$
+                $$|\nabla_{\mathbf{NN}}\hat{S}| = |\sin^2\theta\,\hat{S}_{xx} - 2\sin\theta\cos\theta\,\hat{S}_{xy} + \cos^2\theta\,\hat{S}_{yy}|$$
+                $$\kappa(x,y) = \frac{1}{2}\big\|\nabla(\cos 2\theta, \sin 2\theta)\big\|_2 \cdot \mathbb{I}(\mathcal{V} > 0.04)$$
+                $$\mathcal{J}(x,y) = \|\nabla\kappa(x,y)\|_2 \cdot \mathbb{I}(\mathcal{V} > 0.04)$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="stage-panel" id="stage3">
+            <div class="math-grid">
+              <div>
+                <h3>Geodesic Tangent Scanner &amp; Kinematic-Selective State Space Blocks</h3>
+                <p>
+                  A GroupNorm ResNet-18 stem encodes the 6-channel intrinsic kinematic tensor into $L=640$ patch tokens ($D=192, N=16$). Rather than fixed 4-way raster scans that slice across curves, our <strong>Geodesic Tangent Scanner</strong> sorts tokens along dominant stroke tangent phase keys $\phi_{\mathrm{primary}}(i)$ across 4 complementary directions ($\pi_1 \dots \pi_4$).
+                </p>
+                <p>
+                  Pooled stroke validity $g_t \in [0,1]$ directly modulates the selective timescale $\Deltat^{\mathrm{eff}}$ and input matrix $\mathbf{B}_t^{\mathrm{eff}}$. When scanning non-kinematic stamp clutter ($g_t \to 0$), $\Deltat^{\mathrm{eff}} \to 0 \implies \bar{\mathbf{A}}_t \to \mathbf{I}, \bar{\mathbf{B}}_t \to \mathbf{0}$, letting $\mathbf{h}_t$ coast seamlessly across gaps. Equal-ink-mass cumulative binning ($K=8$) pools trajectories without background dilution.
+                </p>
+              </div>
+              <div class="eq-box">
+                $$\phi_{\mathrm{primary}}(i) = x_i \cos\bar{\theta}_i + y_i \sin\bar{\theta}_i + 0.15 x_i, \quad \pi_1 = \mathrm{argsort}(\phi_{\mathrm{primary}})$$
+                $$\Deltat^{\mathrm{eff}} = \mathrm{Softplus}(\mathbf{W}_\Delta \mathbf{u}_t + \mathbf{b}_\Delta)\cdot(0.04 + 0.96 g_t)$$
+                $$\mathbf{h}_t = \bar{\mathbf{A}}_t \mathbf{h}_{t-1} + \bar{\mathbf{B}}_t \mathbf{u}_t, \quad \bar{\mathbf{A}}_t = \exp(\Deltat^{\mathrm{eff}}\mathbf{A})$$
+                $$C_t = \frac{\sum_{j=1}^t g_j}{\sum_{j=1}^L g_j} \in [0, 1] \quad (K=8\text{ Equal-Ink-Mass Bins})$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="stage-panel" id="stage4">
+            <div class="math-grid">
+              <div>
+                <h3>Bounded Residual Fusion, Causal Disentanglement &amp; Dynamic Triplet Training</h3>
+                <p>
+                  Bounded residual fusion constrains the deep K-SSM branch within $[-0.35, +0.35]$ around the analytical anchor $\zanchor$. Simultaneously, a parallel script branch $\zs$ is forced orthogonal to $\zb$ via $\mathcal{L}_{\mathrm{orth}}$, while a Gradient Reversal Layer (GRL) strips remaining lexical script cues.
+                </p>
+                <p>
+                  To prevent overfitting on only 44 Western training writers, <em>Virtual-Writer Morphing</em> applies identical affine and nib-width transforms across entire triplets, while 30% of training triplets receive <em>Kinematic Skilled Forgeries</em> synthesized with sinusoidal tremor warps and localized pressure dilations.
+                </p>
+              </div>
+              <div class="eq-box">
+                $$\zb = \mathrm{Normalize}\Big(\zanchor + 0.35\tanh(\gamma)\,\zkssm\Big) \in \mathcal{S}^{d_b-1}$$
+                $$\mathcal{L}_{\mathrm{orth}} = \frac{\|\bar{\mathbf{Z}}_b^\top \bar{\mathbf{Z}}_s\|_F^2}{d_b d_s}, \quad \mathcal{L}_{\mathrm{mom}} = \|\hat{\mathbf{H}}_{\mathrm{clean}} - \hat{\mathbf{H}}_{\mathrm{overlap}}\|_2^2$$
+                $$\mathcal{L}_{\mathrm{total}} = \lambda_{\mathrm{ver}}\mathcal{L}_{\mathrm{ver}} + \lambda_{\mathrm{mom}}\mathcal{L}_{\mathrm{mom}} + \lambda_{\Delta}\mathcal{L}_{\Delta} + \lambda_{\mathrm{orth}}\mathcal{L}_{\mathrm{orth}} + \lambda_{\mathrm{adv}}\mathcal{L}_{\mathrm{adv}} + \lambda_{\mathrm{kin}}\mathcal{L}_{\mathrm{kin}}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 5 -->
+          <div class="stage-panel" id="stage5">
+            <div class="math-grid">
+              <div>
+                <h3>Algebraic Proof of Parallel Associative Scan Impulse Rejection</h3>
+                <p>
+                  Defining the binary operator $\bullet$ over tuple pairs $e_t = (a_t, b_t) = (\bar{\mathbf{A}}_t, \bar{\mathbf{B}}_t \mathbf{u}_t)$, strict associativity enables evaluation of all $L=640$ routed stroke tokens in $\lceil \log_2 L \rceil = 10$ parallel GPU steps via a Hillis-Steele prefix scan.
+                </p>
+                <p>
+                  For any occluded token $t \in \Omega_{\mathrm{overlap}}$ where $g_t \to 0$ and $\Deltat^{\mathrm{eff}} \to 0$, we obtain $a_t = \exp(\mathbf{0}) = \mathbf{1}$ and $b_t = \mathbf{0}$. Because $(\mathbf{1}, \mathbf{0})$ is the exact algebraic identity element of $\bullet$, overlapping stamp and grid tokens leave the accumulated biomechanical state $\mathbf{h}_{t-1}$ completely uncorrupted.
+                </p>
+              </div>
+              <div class="eq-box">
+                $$(a_2, b_2) \bullet (a_1, b_1) = (a_2 \odot a_1,\; a_2 \odot b_1 + b_2)$$
+                $$\big((a_3,b_3)\bullet(a_2,b_2)\big)\bullet(a_1,b_1) = (a_3,b_3)\bullet\big((a_2,b_2)\bullet(a_1,b_1)\big)$$
+                $$g_t \to 0 \implies e_t = (\exp(\mathbf{0}), \mathbf{0}) = (\mathbf{1}, \mathbf{0}) = e_{\mathrm{id}}$$
+                $$(\mathbf{1}, \mathbf{0}) \bullet (a_{t-1}, b_{t-1}) = (a_{t-1}, b_{t-1}) \implies \mathbf{h}_t = \mathbf{h}_{t-1}$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experimental Benchmarks Section -->
+    <section class="section" id="results">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Comprehensive Benchmark Evaluation (6 Datasets &middot; 529 Writers &middot; 21,160 Pairs)</h2>
+          <p class="section-subtitle">
+            Trained exclusively on 44 Western writers (<code>CEDAR</code>) and evaluated 100% zero-shot across Devanagari (<code>BHSig260-Hindi</code>), Bengali (<code>BHSig260-Bengali</code>), Assamese (<code>SOHI</code>), Perso-Arabic (<code>UTSig</code>), and <code>ICDAR SigComp2011</code>.
+          </p>
+        </div>
+
+        <!-- Benchmark View Tabs -->
+        <div class="res-tabs" role="tablist">
+          <button class="res-tab-btn active" data-tab="tab-overview">6-Dataset Clean vs. Overlap</button>
+          <button class="res-tab-btn" data-tab="tab-alpha">Beer-Lambert $\alpha$-Sweep</button>
+          <button class="res-tab-btn" data-tab="tab-corruption">Isolated Corruption Breakdown</button>
+          <button class="res-tab-btn" data-tab="tab-sota">Zero-Shot Cross-Script SOTA</button>
+        </div>
+
+        <!-- Tab 1: 6-Dataset Overview -->
+        <div class="res-tab-panel active" id="tab-overview">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Clean vs. Unsegmented Overlapped EER (%) Across All 6 Benchmarks</h3>
+              <div class="chart-legend-inline">
+                <span><i class="swatch sw-clean-glob"></i> Clean $\text{EER}_{\text{glob}}$</span>
+                <span><i class="swatch sw-ovlp-glob"></i> Overlapped $\text{EER}_{\text{glob}}$</span>
+                <span><i class="swatch sw-clean-user"></i> Clean $\text{EER}_{\text{user}}$</span>
+                <span><i class="swatch sw-ovlp-user"></i> Overlapped $\text{EER}_{\text{user}}$</span>
+              </div>
+            </div>
+            <canvas id="chartOverviewCanvas" width="1040" height="340"></canvas>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Benchmark (Script)</th>
+                  <th>Protocol</th>
+                  <th>Writers / Pairs</th>
+                  <th>Clean $\text{EER}_{\text{glob}}$ $\downarrow$</th>
+                  <th>Overlap $\text{EER}_{\text{glob}}$ $\downarrow$</th>
+                  <th>$\Delta\text{EER}_{\text{glob}}$ $\downarrow$</th>
+                  <th>Clean / Overlap $\text{EER}_{\text{user}}$ $\downarrow$</th>
+                  <th>Clean / Overlap AUC $\uparrow$</th>
+                </tr>
+              </thead>
+              <tbody id="datasetTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Beer-Lambert Alpha Sweep -->
+        <div class="res-tab-panel" id="tab-alpha">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Sensitivity Analysis: Global EER (%) vs. Beer-Lambert Optical Density $\alpha \in [0.0, 1.0]$</h3>
+              <span class="panel-badge">Lower &amp; Flatter Curve = Stronger Overlap Immunity</span>
+            </div>
+            <canvas id="chartAlphaCanvas" width="1040" height="370"></canvas>
+          </div>
+          <p class="chart-note">
+            Across all six datasets, increasing stamp, text, and grid optical opacity from $\alpha=0.0$ (completely clean) to $\alpha=1.0$ (maximum saturation) produces smooth, bounded EER trajectories rather than abrupt verification collapse.
+          </p>
+        </div>
+
+        <!-- Tab 3: Corruption Breakdown -->
+        <div class="res-tab-panel" id="tab-corruption">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Granular Artifact Breakdown ($\text{EER}_{\text{glob}}$ %)</h3>
+              <span class="panel-badge">Clean vs. Grid vs. Text vs. Stamp vs. Full Overlap</span>
+            </div>
+            <canvas id="chartCorruptionCanvas" width="1040" height="350"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Target Benchmark</th>
+                  <th>Clean (%) $\downarrow$</th>
+                  <th>Grid Only (%) $\downarrow$</th>
+                  <th>Text Only (%) $\downarrow$</th>
+                  <th>Stamp Only (%) $\downarrow$</th>
+                  <th>Full Overlap (%) $\downarrow$</th>
+                </tr>
+              </thead>
+              <tbody id="corruptionTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: Zero-Shot Cross-Script SOTA -->
+        <div class="res-tab-panel" id="tab-sota">
+          <div class="filter-bar">
+            <span class="filter-label">Filter Comparison Regime:</span>
+            <button class="filter-btn active" data-filter="all">All Published Cross-Script &amp; Overlap Records</button>
+            <button class="filter-btn" data-filter="overlap">Unsegmented Document Overlap Benchmark</button>
+            <button class="filter-btn" data-filter="western-indic">Western (CEDAR) $\to$ Unseen Scripts</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (Venue &amp; Year)</th>
+                  <th>Source $\to$ Target Transfer</th>
+                  <th>Overlap Corrupted?</th>
+                  <th>EER (%) $\downarrow$</th>
+                  <th>Accuracy / AUC (%) $\uparrow$</th>
+                  <th>Unsegmented Overlap Behavior</th>
+                </tr>
+              </thead>
+              <tbody id="sotaTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnostic Ablation Study -->
+    <section class="section section-alt" id="ablation">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Diagnostic Ablation Study</h2>
+          <p class="section-subtitle">
+            Each physical and architectural component of K-SSM is isolated under Dynamic Overlap across both the Zero-Shot Indic suite and the full 6-benchmark suite (sorted from worst to best).
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Architecture Variant</th>
+                <th>Indic $\text{EER}_{\text{glob}} / \text{EER}_{\text{user}}$ $\downarrow$</th>
+                <th>Indic $\Delta\text{EER}$ $\downarrow$</th>
+                <th>6-DS $\text{EER}_{\text{glob}} / \text{EER}_{\text{user}}$ $\downarrow$</th>
+                <th>6-DS $\Delta\text{EER}$ $\downarrow$</th>
+                <th>6-DS AUC (%) $\uparrow$</th>
+              </tr>
+            </thead>
+            <tbody id="ablationTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="insights-strip">
+          <div class="insight-item">
+            <strong>$-12.43\%$ Indic EER vs. Two-Stage U-Net:</strong> End-to-end Beer-Lambert unmixing avoids erasing pen ink at stamp and grid intersections.
+          </div>
+          <div class="insight-item">
+            <strong>$-8.12\%$ Indic EER from $\Delta_t$ Coasting:</strong> Supervising $\Delta_t^{\mathrm{eff}} \to 0$ with trajectory momentum conservation ($\mathcal{L}_{\mathrm{mom}}$) cuts overlap degradation from $+8.90\%$ down to $+2.23\%$.
+          </div>
+          <div class="insight-item">
+            <strong>$-4.65\%$ Indic EER from Geodesic Routing:</strong> Sorting tokens along local stroke tangents outperforms rigid 4-way VMamba raster scanning.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limitations, Ethics & BibTeX -->
+    <section class="section" id="bibtex">
+      <div class="container narrow">
+        <div class="two-col-notes">
+          <div class="note-card">
+            <h3>Limitations</h3>
+            <p>
+              While K-SSM handles unsegmented multi-color stamps, text, and table grids, its Geodesic Tangent Scanner relies on multi-scale Frangi ridge filtering to establish the moving frame $(\mathbf{T}, \mathbf{N})$. Under extreme document degradation—such as severely faded ink or ultra-low-DPI faxed scans where stroke continuity vanishes at the pixel level—tangent estimates can become unstable. Future work will explore learning director fields via self-supervised diffusion priors.
+            </p>
+          </div>
+          <div class="note-card">
+            <h3>Broader &amp; Societal Impact</h3>
+            <p>
+              By removing the need for script-specific training corpora, K-SSM brings robust biometric authentication to underrepresented languages and scripts (Brahmic, Perso-Arabic, and regional scripts) lacking large annotated forensic datasets. Production deployments should pair verification with strict privacy safeguards to prevent unauthorized retention of sensitive handwriting dynamics.
+            </p>
+          </div>
+        </div>
+
+        <h2 class="section-title mt-lg">BibTeX Citation</h2>
+        <div class="code-card">
+          <div class="code-header">
+            <span>BibTeX</span>
+            <button id="copyBibtexBtn" class="btn-copy" type="button">Copy BibTeX</button>
+          </div>
+          <pre><code id="bibtexCode">@inproceedings{kssm2027,
+  title     = {Coasting Through the Clutter: Zero-Shot Cross-Script Signature Verification via Kinematic-Selective State Spaces},
+  author    = {Anonymous Authors},
+  booktitle = {},
+  year      = {2027}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>K-SSM Project Page</strong> &middot; Kinematic-Selective State Space Model for Cross-Script Overlapped Signature Verification.</p>
+      <p class="footer-sub">Built as a lightweight, zero-dependency static site ready for GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">BibTeX copied to clipboard.</div>
+
+  <script src="static/js/data.js"></script>
+  <script src="static/js/charts.js"></script>
+  <script src="static/js/main.js"></script>
+</body>
+</html>
