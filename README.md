@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-# KSSM
-Coming Soon!!!
-=======
-# K-SSM Project Page
+# K-SSM
 
 Official static academic project page for **K-SSM** (*Coasting Through the Clutter: Zero-Shot Cross-Script Signature Verification via Kinematic-Selective State Spaces*).
 
@@ -20,4 +16,3 @@ Official static academic project page for **K-SSM** (*Coasting Through the Clutt
    cp /path/to/ICCV2025-Author-Kit/figures/teaser.png static/images/teaser.png
    cp /path/to/ICCV2025-Author-Kit/figures/arch.png static/images/arch.png
    touch .nojekyll
->>>>>>> bdaeacf (Initial commit)
